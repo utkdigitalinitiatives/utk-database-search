@@ -21,21 +21,21 @@ Development for this is on-going and is only a frontend that interacts with our 
 
 
 ## Installation
-Current this project is only a frontend requires Node 22+ and Yarn 4.6+ and interacts with our Solr server.
+This project is a frontend that interacts with our Solr server. It requires Node 22.13 or newer in the 22.x series, or Node 24+, and pnpm 12.
 
 1. Clone the repository 
 ```bash
     git clone git@github.com:utkdigitalinitiatives/utk-libraries.git
 ```
-2. Install dependencies with Yarn
+2. Install dependencies with pnpm
 ```bash
-    yarn install
+    pnpm install
 ```
 
 ## Usage
 1. To run the project, use the following command:
 ```bash
-    yarn vite
+    pnpm dev
 ```
 2. Open a broswer of your choice
 ```bash
@@ -49,6 +49,8 @@ Current this project is only a frontend requires Node 22+ and Yarn 4.6+ and inte
 
 ## Build Status
 [![Netlify Status](https://api.netlify.com/api/v1/badges/27a2379b-6dfa-4222-8c97-a54833c54ac5/deploy-status)](https://app.netlify.com/sites/utk-lib-db/deploys)
+
+Pull requests run `pnpm lint` and `pnpm build` in GitHub Actions. Failed checks are reported in a pull request comment with a link to the logs.
 
 ## Contributors
  1. [Imtinan Uddin](https://github.com/imtinan-utk)

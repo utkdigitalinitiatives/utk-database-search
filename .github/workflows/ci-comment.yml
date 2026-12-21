@@ -1,0 +1,72 @@
+name: CI failure comment
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  actions: read
+  pull-requests: write
+
+jobs:
+  comment:
+    if: ${{ github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'failure' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const run = context.payload.workflow_run;
+            const { owner, repo } = context.repo;
+            const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
+              owner, repo, run_id: run.id, filter: 'latest'
+            });
+            const failures = jobs.filter(job => job.conclusion === 'failure');
+            const commands = { Lint: 'pnpm lint', Build: 'pnpm build' };
+            const lines = failures.map(job => {
+              const installFailed = job.steps.some(step =>
+                step.name === 'Install dependencies' && step.conclusion === 'failure'
+              );
+              const checkFailed = job.steps.some(step =>
+                step.name === `Run ${job.name.toLowerCase()}` && step.conclusion === 'failure'
+              );
+              const command = installFailed ? 'pnpm install --frozen-lockfile' :
+                checkFailed ? commands[job.name] : undefined;
+              const label = Object.hasOwn(commands, job.name) ? job.name : 'CI';
+              return command
+                ? `- **${label}** failed. Try \`${command}\` locally.`
+                : `- **${label}** failed during setup. Check the workflow logs for details.`;
+            });
+            if (lines.length === 0) {
+              lines.push('- CI failed before a job could complete. Check the workflow logs for details.');
+            }
+
+            const pulls = await github.paginate(github.rest.pulls.list, {
+              owner, repo, state: 'open',
+              head: `${run.head_repository.owner.login}:${run.head_branch}`
+            });
+            const matchingPulls = pulls.filter(pull =>
+              pull.head.repo?.full_name === run.head_repository.full_name
+            );
+            if (matchingPulls.length === 0) {
+              core.warning('No open pull request found for this workflow run.');
+              return;
+            }
+
+            const marker = `<!-- ci-failure-${run.id} -->`;
+            const url = `${context.serverUrl}/${owner}/${repo}/actions/runs/${run.id}`;
+            const body = `${marker}\nCI failed for commit \`${run.head_sha.slice(0, 7)}\`:\n\n${lines.join('\n')}\n\n[View workflow logs](${url})`;
+            for (const pull of matchingPulls) {
+              const comments = await github.paginate(github.rest.issues.listComments, {
+                owner, repo, issue_number: pull.number
+              });
+              const existing = comments.find(comment =>
+                comment.user.type === 'Bot' && comment.body?.includes(marker)
+              );
+              if (existing) {
+                await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+              } else {
+                await github.rest.issues.createComment({ owner, repo, issue_number: pull.number, body });
+              }
+            }

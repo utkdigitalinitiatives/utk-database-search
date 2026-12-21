@@ -50,6 +50,8 @@ This project is a frontend that interacts with our Solr server. It requires Node
 ## Build Status
 [![Netlify Status](https://api.netlify.com/api/v1/badges/27a2379b-6dfa-4222-8c97-a54833c54ac5/deploy-status)](https://app.netlify.com/sites/utk-lib-db/deploys)
 
+Pull requests run `pnpm lint` and `pnpm build` in GitHub Actions. Failed checks are reported in a pull request comment with a link to the logs.
+
 ## Contributors
  1. [Imtinan Uddin](https://github.com/imtinan-utk)
  2. [Aaron Albro](https://github.com/di-aaron)

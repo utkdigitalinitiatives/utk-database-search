@@ -21,21 +21,21 @@ Development for this is on-going and is only a frontend that interacts with our 
 
 
 ## Installation
-Current this project is only a frontend requires Node 22+ and Yarn 4.6+ and interacts with our Solr server.
+This project is a frontend that interacts with our Solr server. It requires Node 22.13 or newer in the 22.x series, or Node 24+, and pnpm 12.
 
 1. Clone the repository 
 ```bash
     git clone git@github.com:utkdigitalinitiatives/utk-libraries.git
 ```
-2. Install dependencies with Yarn
+2. Install dependencies with pnpm
 ```bash
-    yarn install
+    pnpm install
 ```
 
 ## Usage
 1. To run the project, use the following command:
 ```bash
-    yarn vite
+    pnpm dev
 ```
 2. Open a broswer of your choice
 ```bash
